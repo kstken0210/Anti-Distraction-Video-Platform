@@ -1,0 +1,12 @@
+{
+  "name": "unfocus-video",
+  "version": "1.0.0",
+  "description": "失焦放映室 — 一個不想留住你的極簡影片平臺（無算法、無熱門、無訂閱、零外部依賴）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

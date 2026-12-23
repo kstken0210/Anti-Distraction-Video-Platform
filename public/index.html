@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>失焦放映室</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <!-- 5-second fixed screen lock overlay -->
+  <div id="screenLockOverlay" class="screen-lock-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="screenLockTitle">
+    <div class="screen-lock-kicker">UNFOCUS · SCREEN LOCK</div>
+    <h1 id="screenLockTitle" class="screen-lock-title">先別急著做決定</h1>
+    <p class="screen-lock-text">畫面已固定，這幾秒你不能點選任何影片，也不能滑動頁面。</p>
+    <div id="screenLockCountdown" class="screen-lock-countdown">5</div>
+    <div class="screen-lock-track">
+      <div id="screenLockFill" class="screen-lock-fill"></div>
+    </div>
+    <p class="screen-lock-foot">（如果你突然不想看了，現在就能直接關掉分頁）</p>
+  </div>
+
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="header-top">
+        <div>
+          <a href="/" class="site-brand">
+            <span id="siteTitleText">失焦放映室</span><span class="site-brand-en">UNFOCUS</span>
+          </a>
+        </div>
+        <nav class="site-nav" aria-label="主要導覽">
+          <a href="/" class="is-active">放映目錄</a>
+          <a href="/submit" id="navSubmitLink" class="hidden">投遞影片</a>
+          <button type="button" id="toggleManifestoBtn" aria-expanded="false">理念</button>
+        </nav>
+      </div>
+      <p id="siteSubtitleText" class="site-subtitle">一個不想留住你的影片平臺 — 無算法 · 無熱門 · 無訂閱 · 無數據</p>
+    </header>
+
+    <section id="manifestoPanel" class="panel manifesto hidden" aria-label="關於這個平臺">
+      <p>大多數影片平臺都在用盡力氣留住你：自動播放、無限下滑、紅點通知、猜你喜歡。這裡恰恰相反。</p>
+      <p>這只是一個安靜的索引目錄。打開網頁，看到有哪些片，想看就點開；看完之後沒有「下一支推薦」，只有一段留白，方便你把手機放回桌上。</p>
+      <ul class="manifesto-list">
+        <li>沒有演算法，只按上架時間順序排列。</li>
+        <li>沒有熱門榜、訂閱、按讚、留言、觀看次數。</li>
+        <li>播放前會先停幾秒，讓你確認自己是否真的想看。</li>
+        <li>播放途中畫面可能慢慢失焦，鼓勵你改用聽的，而不是盯著螢幕。</li>
+      </ul>
+    </section>
+
+    <section id="quotaLimitBanner" class="panel-quiet hidden" aria-live="polite">
+      <strong>今天的放映額度已經用完了。</strong>
+      <p style="margin: 6px 0 0; color: var(--muted);">
+        這個瀏覽器今天已經看過 <span id="quotaBannerCount">0</span> / <span id="quotaBannerLimit">3</span> 支影片。
+        剩下的時間，不妨放下手機去看看窗外。額度會在明天自動重置。
+      </p>
+    </section>
+
+    <main>
+      <div class="catalog-toolbar">
+        <div class="filter-group" role="tablist" aria-label="分類篩選">
+          <button type="button" class="filter-btn is-active" data-category="">全部</button>
+          <button type="button" class="filter-btn" data-category="無聊">無聊</button>
+          <button type="button" class="filter-btn" data-category="新聞">新聞</button>
+          <button type="button" class="filter-btn" data-category="感悟">感悟</button>
+        </div>
+        <div class="toolbar-right">
+          <button type="button" id="sortToggleBtn" class="btn btn-ghost btn-sm">排序：反常推薦（隨機為主）</button>
+          <button type="button" id="algoInspectorBtn" class="btn btn-ghost btn-sm">演算法透視</button>
+          <div id="quotaIndicator" class="quota-note hidden"></div>
+        </div>
+      </div>
+
+      <section id="algoInspectorPanel" class="algo-panel hidden" aria-label="反常推薦算法透視">
+        <div class="algo-panel-head">
+          <span id="algoFormulaText" class="algo-formula">公式載入中⋯</span>
+          <button type="button" id="rerollAlgoBtn" class="btn btn-sm">重新擲骰</button>
+        </div>
+        <p class="algo-note">
+          大多數平臺只獎勵「讓你越看越久」，這裡反過來：<strong>隨機佔大多數</strong>，再把「片長較長」「留存率較高」「看完後直接離站的比例越高」加進微弱權重。不記錄個人偏好。
+        </p>
+      </section>
+
+      <div id="catalogContainer">
+        <div class="empty-state">正在翻閱目錄⋯</div>
+      </div>
+
+      <p id="catalogEnd" class="catalog-end hidden">— 以上就是全部了。可以關掉網頁去看看窗外。 —</p>
+    </main>
+
+    <footer class="site-footer">
+      <span>沒有追蹤器 · 沒有廣告 · 沒有下一支推薦</span>
+      <a href="/admin">站長後台</a>
+    </footer>
+  </div>
+
+  <script src="/common.js"></script>
+  <script src="/home.js"></script>
+</body>
+</html>

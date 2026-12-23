@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>失焦放映室 · 投遞影片</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="header-top">
+        <div>
+          <a href="/" class="site-brand">
+            <span id="siteTitleText">失焦放映室</span><span class="site-brand-en">UNFOCUS</span>
+          </a>
+        </div>
+        <nav class="site-nav" aria-label="主要導覽">
+          <a href="/">放映目錄</a>
+          <a href="/submit" id="navSubmitLink" class="is-active hidden">投遞影片</a>
+        </nav>
+      </div>
+      <p id="siteSubtitleText" class="site-subtitle">一個不想留住你的影片平臺 — 無算法 · 無熱門 · 無訂閱 · 無數據</p>
+    </header>
+
+    <main>
+      <div id="submitLoading" class="empty-state">正在確認投遞狀態⋯</div>
+
+      <section id="submitClosed" class="panel hidden">
+        <h1 class="watch-title" style="font-size: 1.25rem; margin-bottom: 10px;">目前暫未開放訪客投遞</h1>
+        <p style="margin: 0 0 16px; color: var(--muted); font-size: 0.93rem;">
+          現階段這裡只放置站長自己錄製的無聊片段、慢新聞與感悟。
+          之後視情況會開放讓大家投遞（需經過站長審查才會出現在目錄中）。
+        </p>
+        <a href="/" class="btn">回到放映目錄</a>
+      </section>
+
+      <section id="submitOpen" class="panel hidden">
+        <h1 class="watch-title" style="font-size: 1.25rem; margin-bottom: 8px;">投遞一支影片</h1>
+        <p style="margin: 0 0 20px; color: var(--muted); font-size: 0.9rem;">
+          這裡沒有封面縮圖、沒有流量統計、也沒有演算法。投遞後的影片會先進入站長審查佇列，通過後才會安靜地出現在目錄裡。
+        </p>
+
+        <form id="submitForm" class="form-stack">
+          <div class="field">
+            <label for="subFile">影片檔案（MP4 / WebM / MOV）</label>
+            <div id="subDropZone" class="drop-zone">
+              點擊選擇影片，或拖曳檔案到這裡
+              <div id="subFileInfo" class="field-hint" style="margin-top: 6px;"></div>
+            </div>
+            <input type="file" id="subFile" accept="video/mp4,video/webm,video/quicktime,video/ogg,.mp4,.webm,.mov,.m4v,.ogv" class="hidden">
+            <span id="subLimitHint" class="field-hint"></span>
+          </div>
+
+          <div class="field">
+            <label for="subTitle">標題</label>
+            <input type="text" id="subTitle" class="input" maxlength="120" required placeholder="平實地寫下這支影片是什麼就好">
+          </div>
+
+          <div class="form-grid-2">
+            <div class="field">
+              <label for="subCategory">分類</label>
+              <select id="subCategory" class="select">
+                <option value="無聊">無聊</option>
+                <option value="新聞">新聞</option>
+                <option value="感悟">感悟</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="subAuthor">署名（選填）</label>
+              <input type="text" id="subAuthor" class="input" maxlength="40" placeholder="留白會顯示為「匿名訪客」">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="subNote">一句話說明（選填）</label>
+            <textarea id="subNote" class="textarea" maxlength="500" placeholder="可以寫下拍這支影片時的狀態或想法"></textarea>
+          </div>
+
+          <div id="subProgressWrap" class="progress-wrap hidden">
+            <div id="subProgressBar" class="progress-bar"></div>
+          </div>
+
+          <div id="subStatusMsg" class="status-msg hidden"></div>
+
+          <div>
+            <button type="submit" id="subSubmitBtn" class="btn btn-primary">送出投遞（等待審查）</button>
+          </div>
+        </form>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>沒有封面 · 沒有數據後台 · 只有審核後的安靜目錄</span>
+      <a href="/admin">站長後台</a>
+    </footer>
+  </div>
+
+  <script src="/common.js"></script>
+  <script src="/submit.js"></script>
+</body>
+</html>
