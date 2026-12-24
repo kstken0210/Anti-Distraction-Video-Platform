@@ -63,28 +63,10 @@
   let demoRaf = null;
   let demoElapsed = 0;
   let demoLastTs = 0;
-  let demoRainDrops = [];
+  let demoState = null;
   let demoAudioCtx = null;
   let demoAudioGain = null;
   let demoSoundOn = false;
-
-  const DEMO_NEWS_LINES = [
-    '頭條：今天窗外的雲移動速度大致正常，無需緊急刷新。',
-    '快訊：某處有人煮了一壺水，等它滾了，然後關火。',
-    '財經：你的專注力仍然是很貴的資源，不建議隨便免費送出。',
-    '氣象：螢幕亮度如果調低一點，眼睛可能會比較感謝你。',
-    '生活：大多數標註「震驚」的消息，三天後就沒有人記得了。',
-    '結語：以上是今天全部的非必要新聞。'
-  ];
-
-  const DEMO_THOUGHT_LINES = [
-    '你剛才是為什麼打開這個網頁的？',
-    '如果現在不看任何東西，三分鐘會很漫長嗎？',
-    '我們習慣用螢幕填滿每一段等待的縫隙。',
-    '但空白並不是浪費時間。',
-    '試著把視線離開這個長方形幾秒鐘。',
-    '影片快結束了，等一下不會有下一支。'
-  ];
 
   function getActiveMediaEl() {
     return videoData && videoData.type === 'demo' ? demoCanvas : realVideo;
@@ -296,133 +278,23 @@
     demoSoundBtn.textContent = '開啟環境白噪音';
   }
 
-  // ---- Demo Canvas Rendering ----
-  function initRainDrops() {
-    demoRainDrops = [];
-    for (let i = 0; i < 65; i += 1) {
-      demoRainDrops.push({
-        x: Math.random() * 960,
-        y: Math.random() * 540,
-        len: 18 + Math.random() * 34,
-        speed: 95 + Math.random() * 140,
-        alpha: 0.14 + Math.random() * 0.28
-      });
-    }
-  }
-
-  function wrapCenteredText(ctx, text, x, y, maxWidth, lineHeight) {
-    const chars = Array.from(text);
-    const lines = [];
-    let current = '';
-    for (const ch of chars) {
-      const test = current + ch;
-      if (ctx.measureText(test).width > maxWidth && current) {
-        lines.push(current);
-        current = ch;
-      } else {
-        current = test;
-      }
-    }
-    if (current) lines.push(current);
-    const startY = y - ((lines.length - 1) * lineHeight) / 2;
-    lines.forEach((line, idx) => {
-      ctx.fillText(line, x, startY + idx * lineHeight);
-    });
-  }
-
+  // ---- Demo Canvas Rendering (delegated to demo-renderer.js) ----
   function renderDemoFrame(dt) {
     if (!demoCtx || !videoData) return;
-    const w = demoCanvas.width;
-    const h = demoCanvas.height;
     const totalDur = Math.max(15, Number(videoData.durationSec) || 40);
     const kind = videoData.demoKind || 'rain';
-
-    if (kind === 'rain') {
-      demoCtx.fillStyle = '#252624';
-      demoCtx.fillRect(0, 0, w, h);
-
-      demoCtx.strokeStyle = 'rgba(220, 216, 206, 0.25)';
-      demoCtx.lineWidth = 1;
-      for (const drop of demoRainDrops) {
-        drop.y += drop.speed * dt;
-        drop.x -= drop.speed * 0.08 * dt;
-        if (drop.y > h + 40) {
-          drop.y = -40;
-          drop.x = Math.random() * (w + 60);
-        }
-        demoCtx.strokeStyle = `rgba(225, 222, 214, ${drop.alpha.toFixed(2)})`;
-        demoCtx.beginPath();
-        demoCtx.moveTo(drop.x, drop.y);
-        demoCtx.lineTo(drop.x - drop.len * 0.08, drop.y + drop.len);
-        demoCtx.stroke();
-      }
-
-      // Subtle window pane lines
-      demoCtx.strokeStyle = 'rgba(20, 20, 18, 0.35)';
-      demoCtx.lineWidth = 10;
-      demoCtx.beginPath();
-      demoCtx.moveTo(w / 2, 0);
-      demoCtx.lineTo(w / 2, h);
-      demoCtx.moveTo(0, h * 0.56);
-      demoCtx.lineTo(w, h * 0.56);
-      demoCtx.stroke();
-
-      demoCtx.fillStyle = 'rgba(225, 222, 214, 0.55)';
-      demoCtx.font = '18px "Noto Serif TC", Georgia, serif';
-      demoCtx.textAlign = 'center';
-      demoCtx.fillText('窗外下著小雨。沒有什麼需要急著完成。', w / 2, h - 42);
-    } else if (kind === 'news') {
-      demoCtx.fillStyle = '#ece9e1';
-      demoCtx.fillRect(0, 0, w, h);
-
-      demoCtx.strokeStyle = '#c8c3b8';
-      demoCtx.lineWidth = 1;
-      demoCtx.strokeRect(48, 48, w - 96, h - 96);
-
-      demoCtx.fillStyle = '#6e6c66';
-      demoCtx.font = '15px ui-monospace, Menlo, monospace';
-      demoCtx.textAlign = 'left';
-      demoCtx.fillText('UNFOCUS SLOW BULLETIN', 76, 94);
-
-      const idx = Math.min(
-        DEMO_NEWS_LINES.length - 1,
-        Math.floor((demoElapsed / totalDur) * DEMO_NEWS_LINES.length)
+    if (window.UnfocusDemoRenderer) {
+      window.UnfocusDemoRenderer.renderFrame(
+        demoCtx,
+        demoCanvas.width,
+        demoCanvas.height,
+        kind,
+        demoElapsed,
+        totalDur,
+        dt,
+        demoState
       );
-      demoCtx.fillStyle = '#1e1e1c';
-      demoCtx.font = '28px "Noto Serif TC", Georgia, serif';
-      demoCtx.textAlign = 'center';
-      wrapCenteredText(demoCtx, DEMO_NEWS_LINES[idx], w / 2, h / 2, w - 200, 44);
-
-      demoCtx.fillStyle = '#6e6c66';
-      demoCtx.font = '14px ui-monospace, Menlo, monospace';
-      demoCtx.fillText(`${idx + 1} / ${DEMO_NEWS_LINES.length}`, w / 2, h - 76);
-    } else {
-      // thought
-      demoCtx.fillStyle = '#1e1e1c';
-      demoCtx.fillRect(0, 0, w, h);
-
-      const pulse = 0.5 + 0.5 * Math.sin(demoElapsed * 0.7);
-      const r = 64 + pulse * 18;
-      demoCtx.strokeStyle = 'rgba(220, 216, 206, 0.22)';
-      demoCtx.lineWidth = 1.5;
-      demoCtx.beginPath();
-      demoCtx.arc(w / 2, h / 2 - 22, r, 0, Math.PI * 2);
-      demoCtx.stroke();
-
-      const idx = Math.min(
-        DEMO_THOUGHT_LINES.length - 1,
-        Math.floor((demoElapsed / totalDur) * DEMO_THOUGHT_LINES.length)
-      );
-      demoCtx.fillStyle = '#f0ede6';
-      demoCtx.font = '28px "Noto Serif TC", Georgia, serif';
-      demoCtx.textAlign = 'center';
-      wrapCenteredText(demoCtx, DEMO_THOUGHT_LINES[idx], w / 2, h / 2 - 22, w - 220, 44);
-
-      demoCtx.fillStyle = 'rgba(220, 216, 206, 0.45)';
-      demoCtx.font = '14px ui-monospace, Menlo, monospace';
-      demoCtx.fillText('慢一點也沒關係', w / 2, h - 54);
     }
-
     demoTimeText.textContent = `${formatDuration(demoElapsed)} / ${formatDuration(totalDur)}`;
   }
 
@@ -526,7 +398,9 @@
       demoControls.classList.remove('hidden');
       realVideo.classList.add('hidden');
       demoCtx = demoCanvas.getContext('2d');
-      initRainDrops();
+      demoState = window.UnfocusDemoRenderer
+        ? window.UnfocusDemoRenderer.createState(videoData.demoKind || 'rain')
+        : null;
       demoElapsed = 0;
       renderDemoFrame(0);
     } else {
